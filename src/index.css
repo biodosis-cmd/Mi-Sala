@@ -219,6 +219,13 @@ body {
   gap: var(--space-sm);
 }
 
+.toolbar-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--border-medium);
+  margin: 0 var(--space-xs);
+}
+
 .toolbar-right {
   display: flex;
   align-items: center;

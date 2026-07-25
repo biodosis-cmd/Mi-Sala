@@ -201,27 +201,47 @@ export default function useClassroom() {
     });
   }, []);
 
-  const clearAllAssignments = useCallback(() => {
-    setState(prev => ({ ...prev, assignments: {} }));
+  // --- Backup / Restore ---
+  const exportBackup = useCallback((fileName) => {
+    const backup = {
+      version: 1,
+      app: 'SALA 8V0',
+      name: fileName || 'Respaldo',
+      date: new Date().toISOString(),
+      data: stateRef.current,
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${(fileName || 'SALA_8V0_Respaldo').replace(/\s+/g, '_')}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   }, []);
 
-  // --- Computed ---
-  const assignedStudentIds = new Set(Object.values(state.assignments));
-  const unassignedStudents = state.students.filter(s => !assignedStudentIds.has(s.id));
-  const assignedStudents = state.students.filter(s => assignedStudentIds.has(s.id));
-
-  const getStudentForDesk = useCallback((deskId) => {
-    const studentId = state.assignments[deskId];
-    if (!studentId) return null;
-    return state.students.find(s => s.id === studentId) || null;
-  }, [state.assignments, state.students]);
-
-  const getDeskForStudent = useCallback((studentId) => {
-    for (const [deskId, sId] of Object.entries(state.assignments)) {
-      if (sId === studentId) return deskId;
+  const importBackup = useCallback((jsonString) => {
+    try {
+      const parsed = JSON.parse(jsonString);
+      // Validate structure
+      const data = parsed.data || parsed;
+      if (!data.students || !data.desks) {
+        throw new Error('Formato de respaldo inválido');
+      }
+      const newState = {
+        students: data.students || [],
+        desks: data.desks || [],
+        assignments: data.assignments || {},
+      };
+      setState(newState);
+      saveState(newState);
+      return { success: true, name: parsed.name || 'Respaldo', date: parsed.date };
+    } catch (e) {
+      console.error('Import error:', e);
+      return { success: false, error: e.message };
     }
-    return null;
-  }, [state.assignments]);
+  }, []);
 
   return {
     students: state.students,
@@ -241,6 +261,8 @@ export default function useClassroom() {
     clearAllAssignments,
     getStudentForDesk,
     getDeskForStudent,
+    exportBackup,
+    importBackup,
   };
 }
 

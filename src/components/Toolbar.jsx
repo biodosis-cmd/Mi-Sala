@@ -8,6 +8,8 @@ export default function Toolbar({
   onShuffle,
   onClearAll,
   onExportPdf,
+  onBackup,
+  onRestore,
   onTogglePanel,
   panelCollapsed,
   studentCount,
@@ -58,6 +60,8 @@ export default function Toolbar({
           Limpiar
         </button>
 
+        <div className="toolbar-divider" />
+
         <button
           className="btn btn-secondary"
           onClick={onExportPdf}
@@ -65,7 +69,26 @@ export default function Toolbar({
           data-tooltip="Exportar lámina PDF"
         >
           <span>📄</span>
-          Exportar PDF
+          PDF
+        </button>
+
+        <button
+          className="btn btn-secondary"
+          onClick={onBackup}
+          disabled={deskCount === 0 && studentCount === 0}
+          data-tooltip="Guardar respaldo JSON"
+        >
+          <span>💾</span>
+          Respaldar
+        </button>
+
+        <button
+          className="btn btn-secondary"
+          onClick={onRestore}
+          data-tooltip="Restaurar desde archivo JSON"
+        >
+          <span>📂</span>
+          Restaurar
         </button>
       </div>
 
