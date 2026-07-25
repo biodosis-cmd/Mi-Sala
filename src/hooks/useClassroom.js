@@ -243,6 +243,28 @@ export default function useClassroom() {
     }
   }, []);
 
+  const clearAllAssignments = useCallback(() => {
+    setState(prev => ({ ...prev, assignments: {} }));
+  }, []);
+
+  // --- Computed ---
+  const assignedStudentIds = new Set(Object.values(state.assignments));
+  const unassignedStudents = state.students.filter(s => !assignedStudentIds.has(s.id));
+  const assignedStudents = state.students.filter(s => assignedStudentIds.has(s.id));
+
+  const getStudentForDesk = useCallback((deskId) => {
+    const studentId = state.assignments[deskId];
+    if (!studentId) return null;
+    return state.students.find(s => s.id === studentId) || null;
+  }, [state.assignments, state.students]);
+
+  const getDeskForStudent = useCallback((studentId) => {
+    for (const [deskId, sId] of Object.entries(state.assignments)) {
+      if (sId === studentId) return deskId;
+    }
+    return null;
+  }, [state.assignments]);
+
   return {
     students: state.students,
     desks: state.desks,
